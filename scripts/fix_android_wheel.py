@@ -17,8 +17,8 @@ tmp = tempfile.mkdtemp()
 with zipfile.ZipFile(whl) as z:
     z.extractall(tmp)
 
-# rename .so files to android suffix
-want_suffix = f".{cp}-aarch64-linux-android.so"
+# rename .so files to Android's valid CPython extension suffix
+want_suffix = f".cpython-{pyver.replace('.', '')}-aarch64-linux-android.so"
 # also accept cpython-XYZ-...
 for root, _, files in os.walk(tmp):
     for n in files:
