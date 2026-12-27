@@ -34,6 +34,7 @@ for root, _, files in os.walk(tmp):
             print(f'abi3 so kept: {n}')
 
 # patch NEEDED
+py_needed = f"libpython{pyver}.so" if pyver in ("3.13","3.14") else f"libpython{pyver}.so.1.0"
 for root, _, files in os.walk(tmp):
     for n in sorted(files):
         if not n.endswith('.so'):
@@ -43,6 +44,10 @@ for root, _, files in os.walk(tmp):
         for lib in ('libc++_shared.so',):
             if lib in needed:
                 subprocess.check_call(['patchelf','--remove-needed',lib,p])
+                needed = [x for x in needed if x != lib]
+        if not any(x.startswith('libpython') for x in needed):
+            subprocess.check_call(['patchelf','--add-needed', py_needed, p])
+            print(f'added NEEDED {py_needed} to {n}')
         print(n, 'NEEDED:', subprocess.check_output(['patchelf','--print-needed',p], text=True).split())
 
 # update WHEEL
